@@ -1,0 +1,15 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="{{ url_for('static', filename='images/sovelux-logo-mark.jpg') }}" alt="Sovelux Software House logo" />
+      <span>
+        <strong>SOVELUX</strong>
+        <small>Software House</small>
+      </span>
+    </a>
+    <nav class="header-nav" aria-label="Main">
+      <a href="/" class="{% if request.path == '/' %}active{% endif %}">Send Enquiry</a>
+      <a href="/dashboard" class="{% if request.path == '/dashboard' %}active{% endif %}">Team Dashboard</a>
+    </nav>
+  </div>
+</header>

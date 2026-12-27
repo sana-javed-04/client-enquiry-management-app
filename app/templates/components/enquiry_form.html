@@ -1,0 +1,38 @@
+<section class="card" id="send-enquiry" aria-labelledby="form-title">
+  <h2 id="form-title">Send an Enquiry</h2>
+  <p class="muted">Tell us what you need. Fields marked * are required.</p>
+
+  <form id="enquiry-form" novalidate>
+    <div class="field">
+      <label for="name">Full Name *</label>
+      <input id="name" name="name" type="text" placeholder="e.g. Ali Raza" autocomplete="name" />
+      <small class="field-error" data-error-for="name"></small>
+    </div>
+
+    <div class="field">
+      <label for="email">Email Address *</label>
+      <input id="email" name="email" type="email" placeholder="e.g. ali@example.com" autocomplete="email" />
+      <small class="field-error" data-error-for="email"></small>
+    </div>
+
+    <div class="field">
+      <label for="service">Service of Interest *</label>
+      <select id="service" name="service">
+        <option value="">Select a service</option>
+        {% for service in services %}
+        <option value="{{ service }}">{{ service }}</option>
+        {% endfor %}
+      </select>
+      <small class="field-error" data-error-for="service"></small>
+    </div>
+
+    <div class="field">
+      <label for="message">Message *</label>
+      <textarea id="message" name="message" rows="4" placeholder="Write a few lines about your project or question..."></textarea>
+      <small class="field-error" data-error-for="message"></small>
+    </div>
+
+    <p id="form-message" class="form-message" role="status" aria-live="polite" hidden></p>
+    <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Submit Enquiry</button>
+  </form>
+</section>

@@ -1,0 +1,57 @@
+/* Sovelux brand design tokens and base styles.
+   Brand palette: Deep Navy #0A2240, Luxury Gold #C5A253,
+   Cream Beige #FFF5D9, Pure White #FFFFFF.
+   Change the colours here once and the whole app updates. */
+:root {
+  --navy: #0a2240;
+  --navy-dark: #061831;
+  --navy-light: #14365f;
+  --gold: #c5a253;
+  --gold-dark: #9a7d3a;
+  --cream: #fff5d9;
+  --white: #ffffff;
+
+  --primary: var(--navy);
+  --primary-dark: var(--navy-dark);
+  --primary-soft: var(--cream);
+  --ink: #12263f;
+  --muted: #5b6b82;
+  --line: #e8e0c8;
+  --surface: var(--white);
+  --background: #fffaf0;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --warning: #8a6d1f;
+  --warning-soft: var(--cream);
+  --info: var(--navy-light);
+  --info-soft: #e3ebf5;
+  --radius: 14px;
+  --shadow: 0 14px 36px rgba(10, 34, 64, 0.14);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: var(--background);
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; color: var(--navy); }
+h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; }
+p { margin: 0 0 1rem; }
+a { color: var(--navy); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.container { width: min(1180px, calc(100% - 2rem)); margin-inline: auto; }
+.muted { color: var(--muted); }
+.eyebrow {
+  text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem;
+  font-weight: 700; color: var(--gold-dark); margin-bottom: 0.5rem;
+}
+.eyebrow-gold { color: var(--gold); }

@@ -1,0 +1,37 @@
+<section class="card" id="enquiries" aria-labelledby="list-title">
+  <div class="card-heading">
+    <div>
+      <h2 id="list-title">Received Enquiries</h2>
+      <p class="muted">Click an enquiry to view full details and change its status.</p>
+    </div>
+    <span class="count-pill" id="result-count">0 shown</span>
+  </div>
+
+  <div class="filters">
+    <div class="field">
+      <label for="search">Search</label>
+      <input id="search" type="search" placeholder="Search by name, email or service" />
+    </div>
+    <div class="field">
+      <label for="filter-service">Service</label>
+      <select id="filter-service">
+        <option value="">All services</option>
+        {% for service in services %}
+        <option value="{{ service }}">{{ service }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="filter-status">Status</label>
+      <select id="filter-status">
+        <option value="">All statuses</option>
+        {% for status in statuses %}
+        <option value="{{ status }}">{{ status }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div id="enquiry-list" class="enquiry-list" aria-live="polite"></div>
+  <p id="empty-state" class="empty-state" hidden>No enquiries found. Try a different search or filter.</p>
+</section>
