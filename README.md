@@ -35,6 +35,16 @@ not included, as the task does not require them. That is why the dashboard has n
 login in this version; a real production version would protect `/dashboard` with
 staff accounts so only the team can open it.
 
+## Screenshots
+
+**Public enquiry page** — where a client sends an enquiry:
+
+![Public enquiry page](docs/screenshots/public-page.png)
+
+**Team dashboard** — where the Sovelux team reviews and manages enquiries:
+
+![Team dashboard](docs/screenshots/team-dashboard.png)
+
 ## Technologies Used
 
 | Part | Technology |
@@ -166,6 +176,8 @@ client-enquiry-app/
 │           ├── ui.js           # Reusable rendering helpers
 │           ├── enquiry-form.js # Public page behaviour (the form)
 │           └── dashboard.js    # Dashboard behaviour (list, filters, modal)
+├── docs/
+│   └── screenshots/            # Screenshots shown in this README
 ├── tests/
 │   └── test_enquiries.py       # Automated API tests
 └── instance/
