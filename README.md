@@ -23,6 +23,11 @@ Like a real business website, the app has two separate screens:
 
 ![Public enquiry page](docs/screenshots/public-page.png)
 
+**Team login** — the dashboard is protected, so only the Sovelux team can
+open it:
+
+![Team login](docs/screenshots/team-login.png)
+
 **Team dashboard** — where the Sovelux team reviews and manages enquiries,
 with summary counts and status filter buttons:
 
