@@ -3,7 +3,10 @@
   position: sticky; top: 0; z-index: 10; background: var(--white);
   border-bottom: 3px solid var(--gold);
 }
-.header-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 0.55rem; }
+.header-inner {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; padding-block: 0.55rem; flex-wrap: wrap;
+}
 .brand { display: flex; align-items: center; gap: 0.7rem; color: var(--navy); }
 .brand:hover { text-decoration: none; }
 .brand strong { letter-spacing: 0.14em; font-size: 1.15rem; }
@@ -12,10 +15,16 @@
   text-transform: uppercase; font-size: 0.66rem; font-weight: 700;
 }
 .brand-logo { height: 3.1rem; width: auto; display: block; }
-.header-nav { display: flex; gap: 0.4rem; font-weight: 650; }
+.header-nav { display: flex; gap: 0.4rem; font-weight: 650; align-items: center; }
 .header-nav a { padding: 0.55rem 1rem; border-radius: 999px; color: var(--navy); }
 .header-nav a:hover { background: var(--cream); text-decoration: none; }
 .header-nav a.active { background: var(--navy); color: var(--white); }
+.logout-form { margin: 0; }
+.logout-btn {
+  font: inherit; font-weight: 650; cursor: pointer; border: 1px solid var(--line);
+  background: var(--white); color: var(--navy); padding: 0.5rem 1rem; border-radius: 999px;
+}
+.logout-btn:hover { background: var(--cream); }
 
 /* Public enquiry page: navy hero band with the form card on it. */
 .hero-band {
@@ -36,18 +45,38 @@
 .steps strong { color: var(--white); }
 .steps p { color: #b9c9de; margin: 0.15rem 0 0; }
 
+/* Team login */
+.login-wrap { padding: 3rem 0 4rem; }
+.login-container { display: grid; place-items: center; }
+.login-card { width: min(430px, 100%); margin-inline: auto; }
+.login-eyebrow { text-align: center; }
+.login-alt { margin-top: 1rem; text-align: center; }
+.login-logo { height: 5.5rem; display: block; margin: 0 auto 1rem; }
+.login-card h1 { font-size: 1.7rem; text-align: center; }
+.login-card .muted { text-align: center; }
+
 /* Team dashboard page. */
 .dashboard-wrap { padding: 2.4rem 0 3rem; }
 .page-heading { max-width: 720px; margin-bottom: 1.6rem; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.4rem; }
+
+/* Summary count cards. Display only — filtering lives in the filter box. */
+.stats {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 1rem; margin-bottom: 1.4rem;
+}
 .stat-card {
-  background: var(--navy); border-radius: var(--radius); border-top: 4px solid var(--gold);
+  background: var(--navy); border-radius: var(--radius);
+  border-top: 4px solid var(--gold);
   padding: 1.1rem 1.25rem; display: grid; gap: 0.15rem; box-shadow: var(--shadow);
 }
 .stat-value { font-size: 1.9rem; font-weight: 800; line-height: 1; color: var(--white); }
 .stat-label { color: var(--cream); font-weight: 600; }
-.filters { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0.9rem; }
-.enquiry-list { display: grid; gap: 0.8rem; }
+
+/* The filter box: search, service and status filter buttons. */
+.filters { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 0.9rem; align-items: end; }
+.status-filter-row { grid-column: 1 / -1; }
+.status-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.enquiry-list { display: grid; gap: 0.8rem; margin-top: 1rem; }
 
 .footer { background: var(--navy); color: #c8d6e8; padding: 1.5rem 0; }
 .footer strong { color: var(--gold); letter-spacing: 0.04em; }
@@ -55,14 +84,18 @@
 
 @media (max-width: 920px) {
   .public-grid { grid-template-columns: 1fr; gap: 2rem; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 620px) {
   .brand small { display: none; }
   .brand strong { font-size: 1rem; }
   .brand-logo { height: 2.5rem; }
-  .header-nav a { padding: 0.45rem 0.6rem; font-size: 0.85rem; white-space: nowrap; }
+  .header-nav a, .logout-btn { padding: 0.45rem 0.6rem; font-size: 0.85rem; white-space: nowrap; }
   .filters, .detail-grid, .status-form { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
   .card, .modal { padding: 1.15rem; }
   .hero-band { padding: 2rem 0 2.4rem; }
 }
+
+/* Clear-filters button sits level with the search/service fields. */
+.filters .clear-btn { margin-bottom: 0.55rem; white-space: nowrap; }

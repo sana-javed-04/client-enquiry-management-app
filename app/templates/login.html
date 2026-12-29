@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Team Login{% endblock %}
+{% block content %}
+<section class="login-wrap">
+  <div class="container login-container">
+    <form class="card login-card" method="post" action="{{ url_for('pages.team_login') }}">
+      <img class="login-logo" src="{{ url_for('static', filename='images/sovelux-logo-mark.jpg') }}"
+           data-fallback="{{ url_for('static', filename='images/sovelux-logo.svg') }}"
+           alt="Sovelux Software House logo">
+      <p class="eyebrow login-eyebrow">Sovelux Team Only</p>
+      <h1>Team Login</h1>
+      <p class="muted">The dashboard contains client enquiries, so only the Sovelux team can open it. Please log in to continue.</p>
+      {% if error %}<p class="form-message is-error" role="alert">{{ error }}</p>{% endif %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Log in to dashboard</button>
+      <p class="muted small login-alt">Not part of the team? <a href="/">Send an enquiry instead</a>.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,26 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}Client Enquiry Management{% endblock %} | Sovelux Software House</title>
-  <link rel="icon" href="{{ url_for('static', filename='images/sovelux-logo-mark.jpg') }}" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Enquiries{% endblock %} · SOVELUX Software House</title>
+  <meta name="description" content="Send an enquiry to Sovelux Software House.">
+  {% if csrf_token %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
 </head>
 <body>
   {% include "components/header.html" %}
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+  <main>{% block content %}{% endblock %}</main>
   <footer class="footer">
     <div class="container footer-inner">
-      <span><strong>Sovelux Software House</strong> &middot; Illuminating Ideas Into Reality</span>
-      <span>Client Enquiry Management App &middot; Internship Task 1 &middot; Made by Sana Javed</span>
+      <span><strong>SOVELUX</strong> Software House</span>
+      <span>Illuminating Ideas Into Reality</span>
     </div>
   </footer>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="{{ url_for('static', filename='js/logo-fallback.js') }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

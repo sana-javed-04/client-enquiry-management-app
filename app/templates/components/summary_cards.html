@@ -1,0 +1,14 @@
+{# Summary count cards.
+   Display only — filtering stays in the one filter box in the list card. #}
+<section class="stats" aria-label="Enquiry summary">
+  <article class="stat-card">
+    <span class="stat-value" data-count-for="All">0</span>
+    <span class="stat-label">Total Enquiries</span>
+  </article>
+  {% for status in statuses %}
+  <article class="stat-card">
+    <span class="stat-value" data-count-for="{{ status }}">0</span>
+    <span class="stat-label">{{ status }}</span>
+  </article>
+  {% endfor %}
+</section>

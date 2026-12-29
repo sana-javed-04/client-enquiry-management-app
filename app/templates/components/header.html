@@ -1,15 +1,22 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/">
-      <img class="brand-logo" src="{{ url_for('static', filename='images/sovelux-logo-mark.jpg') }}" alt="Sovelux Software House logo" />
-      <span>
-        <strong>SOVELUX</strong>
-        <small>Software House</small>
-      </span>
+      {# Official Sovelux logo; vector version only if that file
+         is missing (e.g. a fresh copy without the repo's images). #}
+      <img class="brand-logo" src="{{ url_for('static', filename='images/sovelux-logo-mark.jpg') }}"
+           data-fallback="{{ url_for('static', filename='images/sovelux-logo.svg') }}"
+           alt="Sovelux Software House logo">
+      <span><strong>SOVELUX</strong><small>Software House</small></span>
     </a>
     <nav class="header-nav" aria-label="Main">
-      <a href="/" class="{% if request.path == '/' %}active{% endif %}">Send Enquiry</a>
-      <a href="/dashboard" class="{% if request.path == '/dashboard' %}active{% endif %}">Team Dashboard</a>
+      <a href="/" class="{% if active_page == 'home' %}active{% endif %}">Send Enquiry</a>
+      <a href="/dashboard" class="{% if active_page == 'dashboard' %}active{% endif %}">Team Dashboard</a>
+      {% if team_user %}
+      <form class="logout-form" method="post" action="{{ url_for('pages.team_logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="logout-btn">Log out ({{ team_user }})</button>
+      </form>
+      {% endif %}
     </nav>
   </div>
 </header>

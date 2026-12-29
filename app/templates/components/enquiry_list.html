@@ -7,31 +7,33 @@
     <span class="count-pill" id="result-count">0 shown</span>
   </div>
 
+  {# One filter box: search, service and status filter buttons. #}
   <div class="filters">
     <div class="field">
       <label for="search">Search</label>
-      <input id="search" type="search" placeholder="Search by name, email or service" />
+      <input id="search" type="search" placeholder="Search by name, email or service" autocomplete="off">
     </div>
     <div class="field">
       <label for="filter-service">Service</label>
       <select id="filter-service">
         <option value="">All services</option>
-        {% for service in services %}
-        <option value="{{ service }}">{{ service }}</option>
-        {% endfor %}
+        {% for service in services %}<option value="{{ service }}">{{ service }}</option>{% endfor %}
       </select>
     </div>
-    <div class="field">
-      <label for="filter-status">Status</label>
-      <select id="filter-status">
-        <option value="">All statuses</option>
-        {% for status in statuses %}
-        <option value="{{ status }}">{{ status }}</option>
+    <button type="button" id="clear-filters" class="btn btn-ghost clear-btn" hidden>Clear filters</button>
+    <div class="field status-filter-row">
+      <label id="status-filter-label">Status</label>
+      <div class="status-filters" role="group" aria-labelledby="status-filter-label">
+        {% for filter in status_filters %}
+        <button type="button" class="filter-btn{{ ' is-active' if filter == 'All' }}"
+                data-filter="{{ filter }}" aria-pressed="{{ 'true' if filter == 'All' else 'false' }}">
+          {{ filter }} <span class="filter-badge" data-badge-for="{{ filter }}">0</span>
+        </button>
         {% endfor %}
-      </select>
+      </div>
     </div>
   </div>
 
   <div id="enquiry-list" class="enquiry-list" aria-live="polite"></div>
-  <p id="empty-state" class="empty-state" hidden>No enquiries found. Try a different search or filter.</p>
+  <div id="list-state" class="empty-state" hidden></div>
 </section>

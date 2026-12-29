@@ -1,60 +1,59 @@
-/**
- * Public enquiry page behaviour: validate the form and send it to the
- * backend. Clients only ever see this page; reviewing enquiries happens
- * on the team dashboard (dashboard.js).
- */
+/** Public page: validate, submit, and show success / error clearly. */
+import { api } from "./api.js";
+import { showToast } from "./ui.js";
 
-import { enquiryApi } from "./api.js";
-import { showFieldErrors, showFormMessage, showToast } from "./ui.js";
+const form = document.getElementById("enquiry-form");
+const submitBtn = document.getElementById("submit-btn");
+const formMessage = document.getElementById("form-message");
+const messageInput = document.getElementById("message");
+const messageCount = document.getElementById("message-count");
 
-const $ = (selector) => document.querySelector(selector);
+messageInput.addEventListener("input", () => {
+  messageCount.textContent = `${messageInput.value.length} / ${messageInput.maxLength}`;
+});
 
-function validateForm(payload) {
-  const errors = {};
-  if (payload.name.length < 2) errors.name = "Please enter your full name.";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payload.email)) {
-    errors.email = "Please enter a valid email address, like name@example.com.";
-  }
-  if (!payload.service) errors.service = "Please select a service.";
-  if (payload.message.length < 10) {
-    errors.message = "Please write a short message (at least 10 characters).";
-  }
-  return errors;
+function showFieldErrors(errors = {}) {
+  form.querySelectorAll("[data-error-for]").forEach((el) => {
+    const message = errors[el.dataset.errorFor];
+    el.textContent = message || "";
+    el.hidden = !message;
+  });
+  form.querySelectorAll("input, select, textarea").forEach((input) => {
+    input.setAttribute("aria-invalid", errors[input.name] ? "true" : "false");
+  });
 }
 
-async function handleSubmit(event) {
+function showFormMessage(text, isSuccess) {
+  formMessage.textContent = text;
+  formMessage.className = `form-message ${isSuccess ? "is-success" : "is-error"}`;
+  formMessage.hidden = !text;
+}
+
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const payload = {
-    name: $("#name").value.trim(),
-    email: $("#email").value.trim(),
-    service: $("#service").value,
-    message: $("#message").value.trim(),
-  };
+  showFieldErrors({});
+  showFormMessage("", true);
 
-  const errors = validateForm(payload);
-  showFieldErrors(errors);
-  showFormMessage("", "");
-  if (Object.keys(errors).length > 0) return;
+  // Friendly client-side check first; the backend validates again.
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
 
-  const button = $("#submit-btn");
-  button.disabled = true;
-  button.textContent = "Sending...";
+  const payload = Object.fromEntries(new FormData(form).entries());
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Sending…";
   try {
-    const result = await enquiryApi.create(payload);
-    event.target.reset();
-    showFieldErrors({});
-    showFormMessage(
-      `${result.message} Our team will review it and contact you soon.`,
-      "success"
-    );
-    showToast(result.message);
+    const { message } = await api.createEnquiry(payload);
+    form.reset();
+    messageCount.textContent = `0 / ${messageInput.maxLength}`;
+    showFormMessage(message || "Thank you! Your enquiry has been saved.", true);
+    showToast("Enquiry sent successfully.");
   } catch (error) {
     showFieldErrors(error.errors);
-    showFormMessage(error.message, "error");
+    showFormMessage(error.message, false);
   } finally {
-    button.disabled = false;
-    button.textContent = "Submit Enquiry";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Send enquiry";
   }
-}
-
-$("#enquiry-form").addEventListener("submit", handleSubmit);
+});

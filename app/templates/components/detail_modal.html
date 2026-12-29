@@ -1,28 +1,28 @@
-<div id="detail-modal" class="modal-backdrop" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-name">
-    <button class="modal-close" id="modal-close" type="button" aria-label="Close details">&times;</button>
-    <p class="eyebrow">Enquiry Details</p>
-    <h2 id="detail-name">-</h2>
-    <dl class="detail-grid">
-      <div><dt>Email</dt><dd id="detail-email">-</dd></div>
-      <div><dt>Service</dt><dd id="detail-service">-</dd></div>
-      <div><dt>Submitted</dt><dd id="detail-date">-</dd></div>
-      <div><dt>Current Status</dt><dd><span id="detail-status" class="badge">-</span></dd></div>
-    </dl>
-    <div class="detail-message">
-      <h3>Message</h3>
-      <p id="detail-message">-</p>
+<dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+  <div class="dialog-head">
+    <div>
+      <p class="eyebrow">Enquiry details</p>
+      <h2 id="detail-title">—</h2>
     </div>
-    <form id="status-form" class="status-form">
-      <div class="field">
-        <label for="status-select">Change Status</label>
-        <select id="status-select">
-          {% for status in statuses %}
-          <option value="{{ status }}">{{ status }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <button class="btn btn-primary" type="submit">Save Status</button>
-    </form>
+    <button type="button" class="icon-btn" id="detail-close" aria-label="Close details">×</button>
   </div>
-</div>
+  <dl class="detail-grid">
+    <div><dt>Email</dt><dd id="detail-email">—</dd></div>
+    <div><dt>Service</dt><dd id="detail-service">—</dd></div>
+    <div><dt>Submitted</dt><dd id="detail-date">—</dd></div>
+    <div><dt>Current status</dt><dd id="detail-status">—</dd></div>
+  </dl>
+  <div class="detail-message">
+    <h3>Message</h3>
+    <p id="detail-message">—</p>
+  </div>
+  <form id="status-form" class="status-form">
+    <div class="field">
+      <label for="status-select">Change status</label>
+      <select id="status-select" name="status">
+        {% for status in statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary" id="status-save">Save status</button>
+  </form>
+</dialog>

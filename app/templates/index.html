@@ -1,17 +1,15 @@
 {% extends "base.html" %}
-
 {% block title %}Send an Enquiry{% endblock %}
-
 {% block content %}
 <section class="hero-band">
   <div class="container public-grid">
     <div class="hero-copy">
       <p class="eyebrow eyebrow-gold">Sovelux Software House</p>
       <h1>Illuminating Ideas Into Reality</h1>
-      <p class="hero-text">Have a project in mind? Send us an enquiry and our team will review it and get back to you. Your details go straight to our team dashboard &mdash; they are never shown publicly.</p>
+      <p class="hero-text">Have a project in mind? Send us an enquiry and our team will review it and get back to you. Your details go straight to our team dashboard — they are never shown publicly.</p>
       <ol class="steps">
         <li><span>1</span><div><strong>Send your enquiry</strong><p>Fill the short form with your service and message.</p></div></li>
-        <li><span>2</span><div><strong>We review it</strong><p>Your enquiry appears in the team dashboard as &ldquo;New&rdquo;.</p></div></li>
+        <li><span>2</span><div><strong>We review it</strong><p>Your enquiry appears in the team dashboard as “New”.</p></div></li>
         <li><span>3</span><div><strong>We contact you</strong><p>The team updates the status as they follow up with you.</p></div></li>
       </ol>
     </div>
@@ -19,7 +17,6 @@
   </div>
 </section>
 {% endblock %}
-
 {% block scripts %}
 <script type="module" src="{{ url_for('static', filename='js/enquiry-form.js') }}"></script>
 {% endblock %}

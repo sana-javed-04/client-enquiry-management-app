@@ -1,40 +1,61 @@
-"""Input validation for enquiry data.
+"""Input validation with friendly, field-level error messages.
 
-Returns (clean_data, errors). The frontend shows each error under its
-field, so messages are written for the user, not the developer.
+Returns ``(cleaned_data, errors)`` where ``errors`` maps field name to a
+message the frontend can show directly under that field.
 """
 
 import re
 
-from app.constants import SERVICES, STATUSES
+from app.constants import LIMITS, SERVICES, STATUSES
 
-EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-def validate_enquiry(payload):
-    payload = payload or {}
+def _text(payload: dict, field: str) -> str:
+    value = payload.get(field, "")
+    return value.strip() if isinstance(value, str) else ""
+
+
+def validate_enquiry(payload) -> tuple[dict, dict]:
+    if not isinstance(payload, dict):
+        return {}, {"form": "Please fill in the enquiry form."}
+
     data = {
-        "name": str(payload.get("name", "")).strip(),
-        "email": str(payload.get("email", "")).strip().lower(),
-        "service": str(payload.get("service", "")).strip(),
-        "message": str(payload.get("message", "")).strip(),
+        "name": _text(payload, "name"),
+        "email": _text(payload, "email").lower(),
+        "service": _text(payload, "service"),
+        "message": _text(payload, "message"),
     }
-    errors = {}
+    errors: dict[str, str] = {}
 
-    if len(data["name"]) < 2:
+    if len(data["name"]) < LIMITS["name_min"]:
         errors["name"] = "Please enter your full name."
-    if not EMAIL_PATTERN.match(data["email"]):
-        errors["email"] = "Please enter a valid email address, like name@example.com."
+    elif len(data["name"]) > LIMITS["name_max"]:
+        errors["name"] = f"Name must be {LIMITS['name_max']} characters or fewer."
+
+    if not data["email"]:
+        errors["email"] = "Please enter your email address."
+    elif len(data["email"]) > LIMITS["email_max"] or not EMAIL_RE.match(data["email"]):
+        errors["email"] = "Please enter a valid email address, e.g. name@example.com."
+
     if data["service"] not in SERVICES:
-        errors["service"] = "Please select a service."
-    if len(data["message"]) < 10:
-        errors["message"] = "Please write a short message (at least 10 characters)."
+        errors["service"] = "Please choose a service from the list."
+
+    if len(data["message"]) < LIMITS["message_min"]:
+        errors["message"] = (
+            f"Please tell us a little more "
+            f"(at least {LIMITS['message_min']} characters)."
+        )
+    elif len(data["message"]) > LIMITS["message_max"]:
+        errors["message"] = (
+            f"Message must be {LIMITS['message_max']} characters or fewer."
+        )
 
     return data, errors
 
 
-def validate_status(payload):
-    status = str((payload or {}).get("status", "")).strip()
+def validate_status(payload) -> tuple[str, dict]:
+    status = _text(payload, "status") if isinstance(payload, dict) else ""
     if status not in STATUSES:
-        return None, "Please choose a valid status."
-    return status, None
+        return "", {"status": f"Status must be one of: {', '.join(STATUSES)}."}
+    return status, {}

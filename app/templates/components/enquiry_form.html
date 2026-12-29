@@ -1,38 +1,33 @@
-<section class="card" id="send-enquiry" aria-labelledby="form-title">
-  <h2 id="form-title">Send an Enquiry</h2>
-  <p class="muted">Tell us what you need. Fields marked * are required.</p>
-
-  <form id="enquiry-form" novalidate>
-    <div class="field">
-      <label for="name">Full Name *</label>
-      <input id="name" name="name" type="text" placeholder="e.g. Ali Raza" autocomplete="name" />
-      <small class="field-error" data-error-for="name"></small>
+{# Reusable public enquiry form. Field names must match the API payload. #}
+<form id="enquiry-form" class="card form-card" novalidate>
+  <h2>Send us an enquiry</h2>
+  <p class="muted">Fields marked <span aria-hidden="true">*</span> are required.</p>
+  <div class="field">
+    <label for="name">Your name *</label>
+    <input id="name" name="name" type="text" autocomplete="name" minlength="{{ limits.name_min }}" maxlength="{{ limits.name_max }}" placeholder="e.g. Ayesha Khan" required>
+    <p class="field-error" data-error-for="name" hidden></p>
+  </div>
+  <div class="field">
+    <label for="email">Email address *</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="{{ limits.email_max }}" placeholder="e.g. ayesha@example.com" required>
+    <p class="field-error" data-error-for="email" hidden></p>
+  </div>
+  <div class="field">
+    <label for="service">Service of interest *</label>
+    <select id="service" name="service" required>
+      <option value="">Choose a service…</option>
+      {% for service in services %}<option value="{{ service }}">{{ service }}</option>{% endfor %}
+    </select>
+    <p class="field-error" data-error-for="service" hidden></p>
+  </div>
+  <div class="field">
+    <label for="message">Your message *</label>
+    <textarea id="message" name="message" rows="5" minlength="{{ limits.message_min }}" maxlength="{{ limits.message_max }}" placeholder="Tell us about your project, goals and timeline…" required></textarea>
+    <div class="field-meta">
+      <p class="field-error" data-error-for="message" hidden></p>
+      <span class="char-count" id="message-count">0 / {{ limits.message_max }}</span>
     </div>
-
-    <div class="field">
-      <label for="email">Email Address *</label>
-      <input id="email" name="email" type="email" placeholder="e.g. ali@example.com" autocomplete="email" />
-      <small class="field-error" data-error-for="email"></small>
-    </div>
-
-    <div class="field">
-      <label for="service">Service of Interest *</label>
-      <select id="service" name="service">
-        <option value="">Select a service</option>
-        {% for service in services %}
-        <option value="{{ service }}">{{ service }}</option>
-        {% endfor %}
-      </select>
-      <small class="field-error" data-error-for="service"></small>
-    </div>
-
-    <div class="field">
-      <label for="message">Message *</label>
-      <textarea id="message" name="message" rows="4" placeholder="Write a few lines about your project or question..."></textarea>
-      <small class="field-error" data-error-for="message"></small>
-    </div>
-
-    <p id="form-message" class="form-message" role="status" aria-live="polite" hidden></p>
-    <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Submit Enquiry</button>
-  </form>
-</section>
+  </div>
+  <p id="form-message" class="form-message" role="alert" hidden></p>
+  <button id="submit-btn" class="btn btn-primary btn-block" type="submit">Send enquiry</button>
+</form>

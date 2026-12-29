@@ -1,87 +1,227 @@
-"""API tests. Run from the project folder with:
+"""API tests: enquiries, summary counts, status filter and team login.
 
-    python -m unittest discover -s tests -v
+Run:  python -m unittest discover -s tests -v
 """
 
+import os
+import sqlite3
 import tempfile
 import unittest
-from pathlib import Path
 
 from app import create_app
+from app.config import TestConfig
+
+VALID = {
+    "name": "Ayesha Khan",
+    "email": "ayesha@example.com",
+    "service": "Web Development",
+    "message": "We need a company website with a contact page.",
+}
 
 
 class EnquiryApiTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        db_path = str(Path(self.tmp.name) / "test.db")
-        self.app = create_app({"TESTING": True, "DATABASE_PATH": db_path})
+        # In-memory DB, no seed data: each test builds exactly what it needs.
+        self.app = create_app(TestConfig)
         self.client = self.app.test_client()
+        self.login()
 
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def test_public_page_only_shows_the_form(self):
-        response = self.client.get("/")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Send an Enquiry", response.data)
-        # Clients must not see other people's enquiries on the public page.
-        self.assertNotIn(b"Received Enquiries", response.data)
-
-    def test_dashboard_page_loads(self):
-        response = self.client.get("/dashboard")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Team Dashboard", response.data)
-        self.assertIn(b"Received Enquiries", response.data)
-
-    def test_sample_enquiries_are_listed(self):
-        body = self.client.get("/api/enquiries").get_json()
-        self.assertTrue(body["success"])
-        self.assertGreaterEqual(len(body["data"]["enquiries"]), 5)
-        self.assertEqual(body["data"]["stats"]["total"], len(body["data"]["enquiries"]))
-
-    def test_create_search_and_change_status(self):
-        created = self.client.post("/api/enquiries", json={
-            "name": "Test User",
-            "email": "test.user@example.com",
-            "service": "Web Development",
-            "message": "I need a website for my business.",
-        })
-        self.assertEqual(created.status_code, 201)
-        enquiry = created.get_json()["data"]
-        self.assertEqual(enquiry["status"], "New")
-
-        found = self.client.get("/api/enquiries?search=Test User").get_json()
-        self.assertEqual(len(found["data"]["enquiries"]), 1)
-
-        filtered = self.client.get(
-            "/api/enquiries?service=Web Development&status=New"
-        ).get_json()
-        self.assertTrue(all(
-            e["service"] == "Web Development" and e["status"] == "New"
-            for e in filtered["data"]["enquiries"]
-        ))
-
-        detail = self.client.get(f"/api/enquiries/{enquiry['id']}").get_json()
-        self.assertEqual(detail["data"]["email"], "test.user@example.com")
-
-        updated = self.client.patch(
-            f"/api/enquiries/{enquiry['id']}/status", json={"status": "Contacted"}
+    # -- team login helpers ------------------------------------------------
+    def login(self, username="admin", password="Sovelux@123"):
+        return self.client.post(
+            "/team/login", data={"username": username, "password": password}
         )
-        self.assertEqual(updated.get_json()["data"]["status"], "Contacted")
 
-    def test_validation_errors_are_reported_per_field(self):
-        response = self.client.post("/api/enquiries", json={
-            "name": "", "email": "not-an-email", "service": "", "message": "hi",
-        })
+    def csrf_headers(self):
+        with self.client.session_transaction() as sess:
+            return {"X-CSRF-Token": sess.get("csrf_token", "")}
+
+    def patch_status(self, enquiry_id, status):
+        return self.client.patch(
+            f"/api/enquiries/{enquiry_id}/status",
+            json={"status": status},
+            headers=self.csrf_headers(),
+        )
+
+    # -- helpers ---------------------------------------------------------
+    def create(self, **overrides):
+        response = self.client.post("/api/enquiries", json={**VALID, **overrides})
+        self.assertEqual(response.status_code, 201, response.get_json())
+        return response.get_json()["data"]
+
+    def create_with_status(self, status, **overrides):
+        enquiry = self.create(**overrides)
+        if status != "New":
+            self.patch_status(enquiry["id"], status)
+        return enquiry
+
+    def list(self, query=""):
+        response = self.client.get(f"/api/enquiries{query}")
+        self.assertEqual(response.status_code, 200)
+        return response.get_json()["data"]
+
+    # -- creating, validating, searching ---------------------------------
+    def test_create_enquiry_starts_as_new(self):
+        enquiry = self.create()
+        self.assertEqual(enquiry["status"], "New")
+        self.assertTrue(enquiry["created_at"])
+
+    def test_validation_errors_are_field_level(self):
+        response = self.client.post(
+            "/api/enquiries",
+            json={"name": "", "email": "not-an-email", "service": "Nope", "message": "hi"},
+        )
         self.assertEqual(response.status_code, 422)
         errors = response.get_json()["errors"]
         self.assertEqual(set(errors), {"name", "email", "service", "message"})
 
-    def test_missing_enquiry_and_bad_status(self):
-        self.assertEqual(self.client.get("/api/enquiries/99999").status_code, 404)
-        response = self.client.patch("/api/enquiries/1/status", json={"status": "Wrong"})
+    def test_detail_and_missing_enquiry(self):
+        enquiry = self.create()
+        found = self.client.get(f"/api/enquiries/{enquiry['id']}")
+        self.assertEqual(found.get_json()["data"]["name"], VALID["name"])
+        self.assertEqual(self.client.get("/api/enquiries/9999").status_code, 404)
+
+    def test_search_by_name_and_service(self):
+        self.create()
+        self.create(name="Bilal Ahmed", email="bilal@example.com",
+                    service="UI/UX Design", message="Please redesign our dashboard UI.")
+        self.assertEqual(self.list("?search=bilal")["showing"], 1)
+        self.assertEqual(self.list("?search=UI/UX")["showing"], 1)
+        self.assertEqual(self.list("?search=nobody")["showing"], 0)
+
+    # -- summary counts ----------------------------------------------------
+    def test_summary_counts_every_status_including_zero(self):
+        self.create_with_status("New")
+        self.create_with_status("New", email="b@example.com")
+        self.create_with_status("Closed", email="c@example.com")
+        summary = self.client.get("/api/enquiries/summary").get_json()["data"]
+        self.assertEqual(summary["total"], 3)
+        self.assertEqual(
+            summary["by_status"],
+            {"New": 2, "In Review": 0, "Contacted": 0, "Closed": 1},
+        )
+
+    def test_summary_ignores_active_filter_and_search(self):
+        """Cards describe the whole inbox, not the filtered list."""
+        self.create_with_status("New")
+        self.create_with_status("Closed", email="c@example.com")
+        data = self.list("?status=Closed&search=ayesha")
+        self.assertEqual(data["showing"], 1)
+        self.assertEqual(data["summary"]["total"], 2)
+        self.assertEqual(data["summary"]["by_status"]["New"], 1)
+
+    def test_status_change_returns_fresh_summary(self):
+        enquiry = self.create()
+        response = self.patch_status(enquiry["id"], "Contacted")
+        data = response.get_json()["data"]
+        self.assertEqual(data["enquiry"]["status"], "Contacted")
+        self.assertEqual(data["summary"]["by_status"]["New"], 0)
+        self.assertEqual(data["summary"]["by_status"]["Contacted"], 1)
+
+    # -- status filter ------------------------------------------------------
+    def test_filter_by_each_status(self):
+        for i, status in enumerate(["New", "In Review", "Contacted", "Closed"]):
+            self.create_with_status(status, email=f"user{i}@example.com")
+        for status in ["New", "In Review", "Contacted", "Closed"]:
+            data = self.list(f"?status={status.replace(' ', '%20')}")
+            self.assertEqual(data["showing"], 1, status)
+            self.assertEqual(data["items"][0]["status"], status)
+            self.assertEqual(data["filters"]["status"], status)
+
+    def test_all_and_unknown_filter_show_everything(self):
+        self.create()
+        self.create_with_status("Closed", email="c@example.com")
+        self.assertEqual(self.list("?status=All")["showing"], 2)
+        data = self.list("?status=Banana")
+        self.assertEqual(data["showing"], 2)
+        self.assertEqual(data["filters"]["status"], "All")
+
+    def test_filter_combines_with_search(self):
+        self.create_with_status("New", name="Ayesha Khan")
+        self.create_with_status("Closed", name="Ayesha Noor", email="n@example.com")
+        data = self.list("?status=New&search=ayesha")
+        self.assertEqual(data["showing"], 1)
+        self.assertEqual(data["items"][0]["name"], "Ayesha Khan")
+
+    def test_invalid_status_change_is_rejected(self):
+        enquiry = self.create()
+        response = self.patch_status(enquiry["id"], "Done")
         self.assertEqual(response.status_code, 422)
+
+    # -- team login / dashboard protection ---------------------------------
+    def test_dashboard_and_api_require_team_login(self):
+        self.client.post("/team/logout", data={"csrf_token": self.csrf_headers()["X-CSRF-Token"]})
+        response = self.client.get("/dashboard")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/team/login", response.headers["Location"])
+        self.assertEqual(self.client.get("/api/enquiries").status_code, 401)
+        self.assertEqual(self.client.get("/api/enquiries/summary").status_code, 401)
+        self.assertEqual(self.client.get("/api/enquiries/1").status_code, 401)
+        # ...but the public can still submit an enquiry.
+        self.assertEqual(self.client.post("/api/enquiries", json=VALID).status_code, 201)
+
+    def test_wrong_password_is_rejected(self):
+        self.client.post("/team/logout", data={"csrf_token": self.csrf_headers()["X-CSRF-Token"]})
+        response = self.login(password="wrong-password")
+        self.assertIn(b"Incorrect username or password", response.data)
+        self.assertEqual(self.client.get("/api/enquiries").status_code, 401)
+
+    def test_status_change_requires_csrf_token(self):
+        enquiry = self.create()
+        response = self.client.patch(
+            f"/api/enquiries/{enquiry['id']}/status", json={"status": "Closed"}
+        )
+        self.assertEqual(response.status_code, 403)
+
+    # -- pages -------------------------------------------------------------
+    def test_pages_render_filter_buttons_and_summary_cards(self):
+        self.assertEqual(self.client.get("/").status_code, 200)
+        html = self.client.get("/dashboard").get_data(as_text=True)
+        for label in ["All", "New", "In Review", "Contacted", "Closed"]:
+            self.assertIn(f'data-filter="{label}"', html)
+        self.assertIn("Total Enquiries", html)
+        self.assertIn("sovelux-logo-mark.jpg", html)  # official Sovelux logo
+        self.assertEqual(html.count('id="search"'), 1)  # one filter box only
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExistingDatabaseTest(unittest.TestCase):
+    """An older database (no updated_at column) must keep working."""
+
+    def test_old_database_is_migrated_without_losing_rows(self):
+        fd, path = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        try:
+            conn = sqlite3.connect(path)
+            conn.execute(
+                "CREATE TABLE enquiries (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                " name TEXT NOT NULL, email TEXT NOT NULL, service TEXT NOT NULL,"
+                " message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'New',"
+                " created_at TEXT NOT NULL)"
+            )
+            conn.execute(
+                "INSERT INTO enquiries (name, email, service, message, status, created_at)"
+                " VALUES ('Ali Raza', 'ali@example.com', 'Web Development',"
+                " 'I need a website for my shop.', 'New', '2026-12-20 10:00')"
+            )
+            conn.commit(); conn.close()
+
+            class OldDbConfig(TestConfig):
+                DATABASE = path
+                SEED_SAMPLE_DATA = True
+
+            client = create_app(OldDbConfig).test_client()
+            client.post("/team/login",
+                        data={"username": "admin", "password": "Sovelux@123"})
+            data = client.get("/api/enquiries").get_json()["data"]
+            self.assertEqual(data["summary"]["total"], 1)  # old row kept, no reseed
+            self.assertEqual(data["items"][0]["name"], "Ali Raza")
+            # New enquiries can still be saved into the migrated database.
+            self.assertEqual(
+                client.post("/api/enquiries", json=VALID).status_code, 201
+            )
+        finally:
+            os.unlink(path)

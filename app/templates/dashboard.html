@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}Team Dashboard{% endblock %}
-
 {% block content %}
 <div class="container dashboard-wrap">
   <section class="page-heading">
@@ -9,14 +7,11 @@
     <h1>Client Enquiries</h1>
     <p class="muted">Enquiries sent from the public form appear here for the Sovelux team to review, search and follow up.</p>
   </section>
-
-  {% include "components/stats.html" %}
+  {% include "components/summary_cards.html" %}
   {% include "components/enquiry_list.html" %}
 </div>
-
 {% include "components/detail_modal.html" %}
 {% endblock %}
-
 {% block scripts %}
 <script type="module" src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endblock %}

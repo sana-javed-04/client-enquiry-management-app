@@ -11,9 +11,6 @@
   --cream: #fff5d9;
   --white: #ffffff;
 
-  --primary: var(--navy);
-  --primary-dark: var(--navy-dark);
-  --primary-soft: var(--cream);
   --ink: #12263f;
   --muted: #5b6b82;
   --line: #e8e0c8;
@@ -30,9 +27,7 @@
   --radius: 14px;
   --shadow: 0 14px 36px rgba(10, 34, 64, 0.14);
 }
-
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
@@ -40,18 +35,25 @@ body {
   color: var(--ink);
   line-height: 1.55;
 }
-
 h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; color: var(--navy); }
 h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -0.02em; }
 h2 { font-size: 1.3rem; }
 p { margin: 0 0 1rem; }
 a { color: var(--navy); text-decoration: none; }
 a:hover { text-decoration: underline; }
-
 .container { width: min(1180px, calc(100% - 2rem)); margin-inline: auto; }
 .muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
 .eyebrow {
   text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem;
   font-weight: 700; color: var(--gold-dark); margin-bottom: 0.5rem;
 }
 .eyebrow-gold { color: var(--gold); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

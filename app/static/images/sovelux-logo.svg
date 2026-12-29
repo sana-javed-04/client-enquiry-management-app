@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 205" role="img" aria-label="Sovelux Software House logo">
+  <!-- Sovelux mark: circuit "S" inside a light bulb, navy #0A2240 + gold #C5A253.
+       Drop the official logo file in this folder and point header.html at it
+       if you want the original artwork instead of this vector version. -->
+  <g stroke="#C5A253" stroke-width="7" stroke-linecap="round">
+    <line x1="100" y1="4" x2="100" y2="20"/>
+    <line x1="42" y1="22" x2="52" y2="36"/>
+    <line x1="158" y1="22" x2="148" y2="36"/>
+    <line x1="14" y1="62" x2="30" y2="70"/>
+    <line x1="186" y1="62" x2="170" y2="70"/>
+    <line x1="8" y1="108" x2="26" y2="108"/>
+    <line x1="192" y1="108" x2="174" y2="108"/>
+  </g>
+  <path d="M100 30 C63 30 39 57 39 92 C39 117 52 131 64 145 L70 157 H130 L136 145 C148 131 161 117 161 92 C161 57 137 30 100 30 Z"
+        fill="#FFFFFF" stroke="#0A2240" stroke-width="7" stroke-linejoin="round"/>
+  <g fill="none" stroke="#0A2240" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M126 58 H94 L80 72 V88 L92 98 H116 L128 110 V124"/>
+    <path d="M132 68 H98 L86 80 V90 L96 100 H118 L134 116 V130"/>
+    <path d="M120 50 H90 L72 68 V92 L86 106 H112 L122 116"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#0A2240" stroke-width="2.6">
+    <circle cx="129" cy="58" r="3.4"/><circle cx="135" cy="68" r="3.4"/>
+    <circle cx="123" cy="50" r="3.4"/><circle cx="128" cy="127" r="3.4"/>
+    <circle cx="134" cy="133" r="3.4"/>
+  </g>
+  <g fill="none" stroke="#C5A253" stroke-width="3.2" stroke-linecap="round">
+    <path d="M76 126 L88 140 V157"/>
+    <path d="M88 120 L96 134 V157"/>
+    <path d="M100 128 V157"/>
+    <path d="M112 134 V157"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#C5A253" stroke-width="2.4">
+    <circle cx="74" cy="123" r="3.2"/><circle cx="87" cy="117" r="3.2"/>
+    <circle cx="100" cy="124" r="3.2"/>
+  </g>
+  <g fill="#0A2240">
+    <rect x="71" y="164" width="58" height="9" rx="4.5"/>
+    <rect x="74" y="178" width="52" height="9" rx="4.5"/>
+    <path d="M82 191 H118 C114 200 86 200 82 191 Z"/>
+  </g>
+</svg>
